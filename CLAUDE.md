@@ -32,3 +32,36 @@ A small single-page marketing/landing site on the Next.js **App Router** (`app/`
   - `experimental.agentFeedback: true`.
 - `tsconfig.json` — `strict`; path alias `@/*` → project root (e.g. `@/app/...`, not `src/`).
 - `eslint.config.mjs` — flat config extending `eslint-config-next` `core-web-vitals` + `typescript`; ignores `.next/`, `out/`, `build/`, `next-env.d.ts`.
+
+## Design system (StrategyByte)
+
+Follow these rules for all UI. Define tokens once in `app/globals.css` (`@theme inline`) and use the Tailwind utilities (`bg-navy`, `text-cream`, `font-heading`, …) — never hard-code hex values or font names in components.
+
+### Colour
+| Token | Hex | Use |
+|---|---|---|
+| `navy` | `#091736` | Primary background (deep-navy look); headline text on light surfaces |
+| `navy-800` | `#102449` | Raised surfaces / cards on navy |
+| `navy-700` | `#1B3566` | Borders, dividers, hover surfaces on navy |
+| `gold` | `#FFC605` | Primary CTA fill (always with `navy` text), key accents, focus ring on dark |
+| `blue` | `#0061FF` | Secondary accent, links on white |
+| `cream` | `#FFEFD7` | Light sections; primary text on navy |
+| `slate` | `#B8C2D9` | Secondary/muted text on navy |
+
+Contrast (WCAG, measured): cream/navy 15.7, gold/navy 11.2, slate/navy 9.9, blue/white 5.1 (AA). **Do not** set `blue` text on navy (3.5) or on gold (3.2); on cream (4.5) use it only for large text (≥24px, or ≥19px bold). Body text must stay ≥4.5:1 and large text ≥3:1.
+
+### Typography
+- Headings: **Bricolage Grotesque** → `font-heading` (from `--font-bricolage`), weights 600–800, tight tracking (`tracking-tight`), line-height ~1.05–1.15.
+- Body / UI: **Mona Sans** → `font-sans` (from `--font-mona`), weights 400–600, body line-height 1.6.
+- Both are loaded once in `app/layout.tsx` via `next/font/google`. Don't add other font families or set `font-family` on `body`.
+- Scale: hero `text-5xl md:text-7xl`, section titles `text-3xl md:text-5xl`, card titles `text-xl`, body `text-base`/`text-lg`, never below `text-sm` for readable copy.
+
+### Motion
+- GSAP (`gsap` + `@gsap/react` `useGSAP`) only inside small `"use client"` components; keep pages/sections server components.
+- Animate `transform` and `opacity` only, ~0.4–0.8s, ease `power2.out`/`power3.out`, stagger ≤0.1s. Hover/focus effects use CSS transitions, not GSAP.
+- Always respect `prefers-reduced-motion` (skip the animation and leave content visible).
+
+### Accessibility
+- Every interactive element needs a visible `:focus-visible` ring (gold on navy surfaces, navy/blue on cream/white) — never `outline-none` without a replacement.
+- Semantic landmarks (`header`, `nav`, `main`, `footer`), one `h1`, skip-to-content link, `aria-label`s on icon-only controls, external links with `rel="noopener noreferrer"`.
+- Content must be fully visible and usable without JavaScript animation having run.
